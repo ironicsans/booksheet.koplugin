@@ -53,7 +53,7 @@ Choose how much room goes to books and how much to news. Here are three of the p
 
 ### Book news
 
-Book news shows the 20 newest stories from the past 7 days across the sources you turn on in Settings, newest first.
+Book news shows the 30 newest stories from the past 7 days across the sources you turn on in Settings, newest first.
 
 ### Settings
 

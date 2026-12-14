@@ -222,12 +222,12 @@ function Parse.reviewedBook(headline)
 end
 
 local DAY = 86400
-local MAX_NEWS = 20
+local MAX_NEWS = 30
 local MAX_NEWS_AGE = DAY * 7
 local DROPPED = { "video:", "sponsored" }
 
 --- Every enabled source as one reverse-chronological feed, like an RSS reader.
--- Keeps the newest 20 stories from the past 7 days, without videos or sponsored posts.
+-- Keeps the newest 30 stories from the past 7 days, without videos or sponsored posts.
 -- Stories with no date come last.
 function Parse.latestNews(articles, now)
     local pool, seen = {}, {}

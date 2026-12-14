@@ -12,7 +12,7 @@ local Geom = require("ui/geometry")
 local Screen = Device.screen
 
 local NEWS_PER_VIEW = 3
-local MAX_NEWS = 20
+local MAX_NEWS = 30
 
 local Sheet = UI.Page:extend{
     name = "booksheet_sheet",
