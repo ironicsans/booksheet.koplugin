@@ -137,7 +137,7 @@ end
 function Booksheet:isMissingSection()
     local edition = Store:getEdition() or {}
     local data = edition.section_data or {}
-    for _, id in ipairs(Store:get("sections")) do
+    for _, id in ipairs(Store:shownSections()) do
         if not data[id] then return true end
     end
     return false
@@ -205,7 +205,7 @@ end
 
 function Booksheet:buildJobs(state)
     local jobs = {}
-    local slots = Store:get("sections")
+    local slots = Store:shownSections()
     local chosen = {}
     for _, id in ipairs(slots) do chosen[id] = true end
 
@@ -306,7 +306,7 @@ end
 
 local function visibleBooks(edition)
     local books = {}
-    for _, id in ipairs(Store:get("sections")) do
+    for _, id in ipairs(Store:shownSections()) do
         local entry = edition.section_data[id]
         for _, item in ipairs(entry and entry.items or {}) do
             if item.kind == "book" then books[#books + 1] = item end

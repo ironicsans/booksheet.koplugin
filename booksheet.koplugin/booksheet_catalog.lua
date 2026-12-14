@@ -31,6 +31,8 @@ Catalog.sources = {
       url = "https://feeds.npr.org/1032/rss.xml" },
     { id = "lithub", title = "Lit Hub", note = "lithub.com", domain = "lithub.com",
       url = "https://lithub.com/feed/" },
+    { id = "bookmarks", title = "Book Marks", note = "Book review roundups", domain = "bookmarks.reviews",
+      url = "https://bookmarks.reviews/feed/" },
     { id = "bookriot", title = "Book Riot", note = "bookriot.com", domain = "bookriot.com",
       url = "https://bookriot.com/feed/" },
     { id = "locus", title = "Locus", note = "Sci-fi and fantasy publishing", domain = "locusmag.com",
@@ -50,6 +52,17 @@ Catalog.stores = {
     { id = "apple", title = "Apple Books", url = "https://books.apple.com/us/search?term=%s", referral = "" },
     { id = "libby", title = "Libby", url = "https://www.overdrive.com/search?q=%s", referral = "" },
     { id = "worldcat", title = "A library (WorldCat)", url = "https://search.worldcat.org/search?q=%s", referral = "" },
+}
+
+Catalog.section_counts = {
+    { id = 4, title = "4" },
+    { id = 2, title = "2" },
+}
+
+Catalog.book_counts = {
+    { id = 3, title = "3" },
+    { id = 2, title = "2" },
+    { id = 1, title = "1" },
 }
 
 Catalog.update_modes = {

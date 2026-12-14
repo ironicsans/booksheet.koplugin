@@ -1,5 +1,5 @@
 --[[--
-The Booksheet page: masthead, four sections on shared rows, Book news
+The Booksheet page: masthead, two or four sections on shared rows, Book news
 and a status footer. Each section and Book news pages independently.
 ]]
 
@@ -44,7 +44,7 @@ local function updatedLabel(epoch)
     return "Updated " .. os.date("%A", epoch)
 end
 
-function Sheet:_layout(scale, per_section, extra)
+function Sheet:_layout(scale, per_section, extra, news_count)
     local W = Screen:getWidth()
     local margin = UI.px(15)
     local content_w = W - margin * 2
@@ -101,7 +101,8 @@ function Sheet:_layout(scale, per_section, extra)
     local show_covers = Store:get("covers")
     local cover_w = UI.px(44)
     local panels = {}
-    for block = 0, 1 do
+    local blocks = Store:get("section_count") / 2
+    for block = 0, blocks - 1 do
         for side = 1, 2 do
             local section = Catalog.find(Catalog.sections, slots[block * 2 + side]) or Catalog.sections[1]
             local entry = data[section.id]
@@ -117,16 +118,24 @@ function Sheet:_layout(scale, per_section, extra)
         end
         y = y + head_h + UI.px(5) + row_h * per_section + UI.px(8)
     end
+    -- Fewer sections or books leave room for more headlines. The standard page keeps three.
+    if not news_count then
+        news_count = NEWS_PER_VIEW
+        if blocks < 2 or Store:get("books_per_section") < 3 then
+            local room = Screen:getHeight() - self:_footerHeight() - y - head_h - UI.px(4)
+            news_count = math.max(NEWS_PER_VIEW, math.floor(room / news_row_h))
+        end
+    end
     local news = {
         kind = "news", key = "news", heading = "Book news", items = self:_stories(),
         x = margin, y = y, w = content_w, head_h = head_h, row_h = news_row_h,
-        per_view = NEWS_PER_VIEW, pad = pad, fonts = fonts, nav_gap = UI.px(20),
+        per_view = news_count, pad = pad, fonts = fonts, nav_gap = UI.px(20),
     }
     panels[#panels + 1] = news
-    y = y + head_h + UI.px(4) + news_row_h * NEWS_PER_VIEW
+    y = y + head_h + UI.px(4) + news_row_h * news_count
     self._next_panels, self._next_news = panels, news
 
-    return canvas, hits, y, per_section * 2 + NEWS_PER_VIEW
+    return canvas, hits, y, per_section * blocks + news_count, news_count
 end
 
 --- All enabled sources, newest first.
@@ -342,18 +351,22 @@ function Sheet:rebuild()
     local size = Catalog.find(Catalog.text_sizes, Store:get("text_size")) or Catalog.text_sizes[2]
     local limit = Screen:getHeight() - self:_footerHeight()
     -- Use the largest type that fits, so the page fills any screen size.
-    -- Readability wins: below full size, show two books per section instead.
+    -- Readability wins: rather than shrink much, three books per section become two.
+    local books = Store:get("books_per_section")
     local attempts = { { 1, 3 }, { 0.96, 3 }, { 1, 2 }, { 0.94, 2 }, { 0.88, 2 } }
+    if books < 3 then
+        attempts = { { 1, books }, { 0.94, books }, { 0.88, books } }
+    end
     local canvas, hits
     for index, attempt in ipairs(attempts) do
         local scale = size.scale * attempt[1]
-        local c, h, used, rows = self:_layout(scale, attempt[2], 0)
+        local c, h, used, rows, news_count = self:_layout(scale, attempt[2], 0)
         if used <= limit or index == #attempts then
             local spare = limit - used
             if spare > rows and rows > 0 then
                 c:free()
                 local extra = math.min(math.floor(spare / (rows * 2 + 2)), UI.px(13))
-                c, h = self:_layout(scale, attempt[2], extra)
+                c, h = self:_layout(scale, attempt[2], extra, news_count)
             end
             canvas, hits = c, h
             break

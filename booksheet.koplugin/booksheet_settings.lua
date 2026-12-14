@@ -113,9 +113,17 @@ end
 function Settings:_groups()
     local slots = Store:get("sections")
     local section_rows = {}
-    for i, name in ipairs(SLOT_NAMES) do
-        section_rows[i] = { label = name, value = titleOf(Catalog.sections, slots[i]), chevron = true,
-            action = function() self:chooseSection(i) end }
+    for _, choice in ipairs({
+        { "Number of sections", Catalog.section_counts, "section_count" },
+        { "Books per section", Catalog.book_counts, "books_per_section" },
+    }) do
+        local label, list, key = choice[1], choice[2], choice[3]
+        section_rows[#section_rows + 1] = { label = label, value = titleOf(list, Store:get(key)), chevron = true,
+            action = function() self:chooseSimple(label, list, key) end }
+    end
+    for i = 1, Store:get("section_count") do
+        section_rows[#section_rows + 1] = { label = SLOT_NAMES[i], value = titleOf(Catalog.sections, slots[i]),
+            chevron = true, action = function() self:chooseSection(i) end }
     end
     local source_count = 0
     local sources = Store:get("sources")
@@ -242,7 +250,7 @@ function Settings:chooseSection(slot)
             local slots, options = Store:get("sections"), {}
             for _, section in ipairs(Catalog.sections) do
                 local used_elsewhere = false
-                for i, id in ipairs(slots) do
+                for i, id in ipairs(Store:shownSections()) do
                     if id == section.id and i ~= slot then used_elsewhere = true end
                 end
                 options[#options + 1] = { text = section.title, value = section.id,
@@ -253,6 +261,10 @@ function Settings:chooseSection(slot)
         end,
         on_pick = function(option, popup)
             local slots = Store:get("sections")
+            -- A hidden section can be picked. It trades places, so none shows twice later.
+            for i, id in ipairs(slots) do
+                if id == option.value and i ~= slot then slots[i] = slots[slot] end
+            end
             slots[slot] = option.value
             Store:set("sections", slots)
             self.content_changed = true
@@ -280,7 +292,7 @@ function Settings:chooseSimple(title, list, key)
                 return
             end
             Store:set(key, option.value)
-            if key == "text_size" then self.content_changed = true end
+            if key == "text_size" or key == "section_count" or key == "books_per_section" then self.content_changed = true end
             popup:onClose()
             self:redraw()
         end,

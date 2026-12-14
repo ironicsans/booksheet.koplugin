@@ -11,9 +11,11 @@ local Store = {}
 
 local DEFAULTS = {
     sections = { "scifi", "biography", "just_out", "reviewed" },
+    section_count = 4,
+    books_per_section = 3,
     covers = true,
     text_size = "medium",
-    sources = { nyt = true, npr = true, lithub = true, bookriot = true },
+    sources = { nyt = true, npr = true, lithub = true, bookmarks = true, bookriot = true },
     store = "bookshop",
     libby_key = "",
     update_mode = "open",
@@ -48,6 +50,13 @@ end
 function Store:set(key, value)
     self.settings:saveSetting(key, value)
     self.settings:flush()
+end
+
+--- The sections on the page. With two, the bottom two keep their choices for later.
+function Store:shownSections()
+    local slots, shown = self:get("sections"), {}
+    for i = 1, self:get("section_count") do shown[i] = slots[i] end
+    return shown
 end
 
 function Store:getEdition()
